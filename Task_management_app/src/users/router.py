@@ -16,3 +16,4 @@ def UserRegister(body:UserSchema, db:Session = Depends(get_db)):
 def get_all_users(db:Session = Depends(get_db)):
     return controller.get_all_users(db)
 
+ 
