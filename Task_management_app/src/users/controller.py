@@ -1,10 +1,16 @@
-from src.users.dtos import UserSchema
+from src.users.dtos import UserSchema, LoginUser
 from sqlalchemy.orm import Session
 from src.users.models import UserModel
-from fastapi import HTTPException
+from fastapi import HTTPException , status
 from pwdlib import PasswordHash
+from src.utils.settings import setting
+import jwt
+from datetime import datetime, timedelta
 
 password_hash = PasswordHash.recommended()
+
+def verify_password(plain_password, hashed_password):
+    return password_hash.verify(plain_password, hashed_password)
 
 def get_password_hash(password):
     return password_hash.hash(password)
@@ -31,7 +37,25 @@ def UserRegister(body:UserSchema, db:Session):
     return new_user
 
 
-
 def get_all_users(db:Session):
     user = db.query(UserModel).all()
     return user
+
+
+
+
+def Login(body:LoginUser, db:Session):
+    data = body.model_dump()
+    user = db.query(UserModel).filter(UserModel.username == data["username"]).first()
+    if not user:
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Wrong username entered...")
+
+    password = db.query(UserModel).filter(UserModel.hash_password == get_password_hash(data["password"])).first()
+    if not verify_password(data["password"], user.hash_password):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail = "Wrong password entered...")
+
+    time =  datetime.now() + timedelta(minutes=setting.EXP_TIME)
+    token =  jwt.encode({"id":user.id , "exp":time},  setting.SECRET_KEY, setting.ALGORITHM)
+
+    return {"Token": token}
+    
