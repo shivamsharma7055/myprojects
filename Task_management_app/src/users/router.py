@@ -5,6 +5,7 @@ from src.utils.db import get_db
 from src.users import controller
 from typing import List
 
+
 user_routes =  APIRouter(prefix = "/users")
 
 @user_routes.post("/register", response_model = UserResponseSchema,  status_code = status.HTTP_201_CREATED)
@@ -22,4 +23,4 @@ def login(body:LoginUser, db:Session = Depends(get_db)):
 
 @user_routes.get("/is_auth", status_code  = status.HTTP_200_OK , response_model = UserResponseSchema)
 def is_auth(request:Request, db:Session = Depends(get_db)):
-    return controller.is_authentiation(request,db)
+    return controller.is_authentication(request,db)

@@ -5,7 +5,7 @@ from fastapi import HTTPException , status , Request
 from pwdlib import PasswordHash
 from src.utils.settings import setting
 import jwt
-from jwt import InvalidTokenError
+from jwt.exceptions import InvalidTokenError
 from datetime import datetime, timedelta
 
 password_hash = PasswordHash.recommended()
@@ -54,12 +54,12 @@ def Login(body:LoginUser, db:Session):
     if not verify_password(data["password"], user.hash_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail = "Wrong password entered...")
 
-    time =  datetime.now() + timedelta(seconds=setting.EXP_TIME)
+    time =  datetime.now() + timedelta(minutes=setting.EXP_TIME)
     token =  jwt.encode({"id":user.id , "exp":time.timestamp()},  setting.SECRET_KEY, setting.ALGORITHM)
 
     return {"Token": token}
 
-def is_authentiation(request:Request , db:Session):
+def is_authentication(request:Request , db:Session):
     try: 
         token =  request.headers.get("Authorization")
         if not token:
