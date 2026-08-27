@@ -13,7 +13,7 @@ def UserRegister(body:UserSchema, db:Session = Depends(get_db)):
     return controller.UserRegister(body, db)
 
 
-@user_routes.get("/all_users", response_model = List[UserResponseSchema], status_code  = status.HTTP_200_OK)
+@user_routes.get("/allusers", response_model = List[UserResponseSchema], status_code  = status.HTTP_200_OK)
 def get_all_users(db:Session = Depends(get_db)):
     return controller.get_all_users(db)
 
