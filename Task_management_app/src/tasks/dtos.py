@@ -8,7 +8,7 @@ class TaskSchema(BaseModel):
 
 
 class TaskResponseSchema(BaseModel):
-     id: int
+     task_id: int
      title:  str
      description: str
      is_completed : bool 

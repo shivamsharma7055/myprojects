@@ -15,8 +15,8 @@ def create_task(body:TaskSchema, db:Session, user:UserModel):
     return new_task
 
 
-def get_tasks(db:Session):
-    task =  db.query(TaskModel).all()
+def get_tasks(db:Session, user:UserModel):
+    task =  db.query(TaskModel).filter(TaskModel.user_id == user.id).all()
     return task
 
 def get_task_by_id(task_id:int, db):
