@@ -9,8 +9,8 @@ from typing import List
 user_routes =  APIRouter(prefix = "/users")
 
 @user_routes.post("/register", response_model = UserResponseSchema,  status_code = status.HTTP_201_CREATED)
-def UserRegister(body:UserSchema, db:Session = Depends(get_db)):
-    return controller.UserRegister(body, db)
+async def UserRegister(body:UserSchema, db:Session = Depends(get_db)):
+    return await controller.UserRegister(body, db)
 
 
 @user_routes.get("/allusers", response_model = List[UserResponseSchema], status_code  = status.HTTP_200_OK)
